@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffd6e7">
+<title>Para o Pedro 💖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: linear-gradient(160deg, #ffe3ec 0%, #ffd6e7 45%, #e9dcff 100%) fixed;
+  }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    color: #6b2b4a;
+    min-height: 100vh;
+    min-height: 100dvh;           /* altura real no celular, sem a barra do navegador */
+    overflow-x: hidden;
+    display: flex;
+    text-align: center;
+    touch-action: manipulation;   /* evita zoom com toques rápidos */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* corações flutuando no fundo */
+  .bg-heart {
+    position: fixed;
+    bottom: -40px;
+    font-size: 20px;
+    opacity: 0.55;
+    pointer-events: none;
+    animation: subir linear infinite;
+    z-index: 0;
+  }
+  @keyframes subir {
+    0%   { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .stage {
+    position: relative;
+    z-index: 2;
+    padding: 24px;
+    max-width: 560px;
+    width: 100%;
+    margin: auto;                 /* centraliza, mas deixa rolar se o conteúdo for maior que a tela */
+  }
+
+  .msg {
+    font-size: 1.3rem;
+    line-height: 1.6;
+    margin-bottom: 36px;
+    min-height: 4.2em;
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 22px;
+    padding: 16px 20px;
+    box-shadow: 0 10px 28px rgba(180, 60, 120, 0.15);
+  }
+  .msg strong { color: #ff4f8b; }
+  .msg .dica {
+    display: block;
+    margin-top: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ff4f8b;
+  }
+  .msg.pop { animation: popMsg .45s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes popMsg {
+    0%   { transform: scale(.85); opacity: .3; }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+
+  /* o presente fujão */
+  .gift {
+    font-size: 5.5rem;
+    line-height: 1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    filter: drop-shadow(0 10px 14px rgba(255, 79, 139, 0.35));
+    animation: balancar 2.4s ease-in-out infinite;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    padding: 8px;                 /* área de toque um pouco maior que o emoji */
+  }
+  .gift.solto {
+    position: fixed;
+    z-index: 4;
+    transition: left .35s cubic-bezier(.3, 1.4, .5, 1), top .35s cubic-bezier(.3, 1.4, .5, 1);
+  }
+  @keyframes balancar {
+    0%, 100% { transform: rotate(-8deg) scale(1); }
+    50%      { transform: rotate(8deg) scale(1.08); }
+  }
+
+  .reveal { display: none; }
+  .reveal.show { display: block; }
+
+  .parabens {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2.6rem, 11vw, 4.8rem);
+    color: #ff4f8b;
+    text-shadow: 3px 3px 0 #fff, 6px 6px 0 rgba(255, 79, 139, 0.18);
+    animation: explodir .9s cubic-bezier(.2, 1.6, .4, 1) both;
+    margin-bottom: 22px;
+  }
+  @keyframes explodir {
+    0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
+    70%  { transform: scale(1.15) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(6px);
+    border-radius: 26px;
+    padding: 28px 26px;
+    box-shadow: 0 18px 40px rgba(180, 60, 120, 0.18);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: aparecer .9s ease .7s forwards;
+    position: relative;
+  }
+  .card::before {
+    content: "💌";
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2.6rem;
+  }
+  @keyframes aparecer {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .assinatura {
+    display: block;
+    margin-top: 14px;
+    text-align: right;
+    font-family: 'Pacifico', cursive;
+    color: #ff4f8b;
+    font-size: 1.4rem;
+  }
+
+  /* botão de som */
+  #som {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    z-index: 6;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 16px rgba(180, 60, 120, 0.2);
+    font-size: 1.3rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #again {
+    margin-top: 22px;
+    background: none;
+    border: 2px dashed #ff7aa8;
+    color: #ff4f8b;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 10px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    opacity: 0;
+    animation: aparecer .6s ease 1.8s forwards;
+  }
+
+  /* ajustes para celular */
+  @media (max-width: 480px) {
+    .stage     { padding: 32px 16px; }
+    .msg       { font-size: 1.12rem; padding: 14px 16px; margin-bottom: 28px; }
+    .msg .dica { font-size: 0.95rem; }
+    .gift      { font-size: 4.6rem; }
+    .parabens  { margin-bottom: 30px; }
+    .card      { font-size: 1.04rem; padding: 30px 20px 22px; border-radius: 22px; }
+    .card::before { font-size: 2.2rem; top: -22px; }
+    .assinatura { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fx"></canvas>
+<button id="som" aria-label="Ligar ou desligar o som">🔊</button>
+<!-- se existir um arquivo musica.mp3 na mesma pasta, ele toca; senão toca a caixinha de música -->
+<audio id="musica" src="musica.mp3" loop preload="auto"></audio>
+
+<main class="stage">
+  <section class="intro" id="intro">
+    <p id="msg" class="msg">Pedro, tenho um presente pra você…<br><strong>mas você vai ter que pegar!</strong> 😏</p>
+    <button id="gift" class="gift" aria-label="Presente">🎁</button>
+  </section>
+
+  <section class="reveal" id="reveal">
+    <h1 class="parabens">Parabéns, Pedro! 🎉</h1>
+    <div class="card">
+      Meu querido, lindo, gostoso Pedro, obrigado por ter puxado para a direita aquele dia,
+      obrigado por essa sensação de carinho e calor que você me passa.
+      Te desejo tudo o que há de bom nesse universo.
+      <span class="assinatura">Beijinho 😘</span>    </div>
+    <button id="again">explodir de novo ✨</button>
+  </section>
+</main>
+
+<script>
+  // ---------- corações flutuando no fundo ----------
+  const bgEmojis = ['💗', '💕', '💖', '🌸', '✨', '💞'];
+  function spawnBgHeart() {
+    const h = document.createElement('span');
+    h.className = 'bg-heart';
+    h.textContent = bgEmojis[Math.floor(Math.random() * bgEmojis.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = 14 + Math.random() * 22 + 'px';
+    h.style.animationDuration = 7 + Math.random() * 7 + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 15000);
+  }
+  setInterval(spawnBgHeart, 650);
+  for (let i = 0; i < 8; i++) setTimeout(spawnBgHeart, i * 200);
+
+  // ---------- sons (gerados pelo navegador, sem arquivos) ----------
+  let actx, master, musicGain;
+  let mudo = false;
+  const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+
+  // o celular só libera áudio depois de um toque, então isso é chamado dentro dos cliques
+  function audio() {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain();
+      master.gain.value = mudo ? 0 : 1;
+      master.connect(actx.destination);
+      musicGain = actx.createGain();
+      musicGain.gain.value = 0;
+      musicGain.connect(master);
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  function tom(freq, inicio, dur, { tipo = 'sine', vol = 0.2, destino = master, deslizarPara } = {}) {
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = tipo;
+    o.frequency.setValueAtTime(freq, inicio);
+    if (deslizarPara) o.frequency.exponentialRampToValueAtTime(deslizarPara, inicio + dur * 0.6);
+    g.gain.setValueAtTime(0.0001, inicio);
+    g.gain.exponentialRampToValueAtTime(vol, inicio + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+    o.connect(g).connect(destino);
+    o.start(inicio);
+    o.stop(inicio + dur + 0.05);
+  }
+
+  // "boing" fofinho quando o presente foge, cada vez um pouquinho mais agudo
+  function somFuga(n) {
+    const t = audio().currentTime;
+    const base = 67 + n * 2;
+    tom(midi(base), t, 0.22, { vol: 0.25, deslizarPara: midi(base + 12) });
+    tom(midi(base + 19), t + 0.09, 0.18, { tipo: 'triangle', vol: 0.08 });
+  }
+
+  // brilhinho de vitória quando ele pega o presente
+  function somPegou() {
+    const t = audio().currentTime;
+    [72, 76, 79, 84, 88, 91, 96].forEach((n, i) =>
+      tom(midi(n), t + i * 0.06, 0.6, { tipo: 'triangle', vol: 0.16 }));
+    [72, 76, 79, 84].forEach(n =>
+      tom(midi(n), t + 0.5, 1.6, { vol: 0.1 }));
+  }
+
+  // "pling" a cada toque depois de revelado
+  function somToque() {
+    const notas = [84, 86, 88, 91, 93, 96];
+    const t = audio().currentTime;
+    const n = notas[Math.floor(Math.random() * notas.length)];
+    tom(midi(n), t, 0.5, { vol: 0.12 });
+    tom(midi(n + 12), t, 0.2, { vol: 0.03 });
+  }
+
+  // caixinha de música (melodia original), usada se não houver musica.mp3
+  const melodia = [76, 79, 84, 79,  81, 79, 76, 72,  74, 76, 77, 81,  79, 0, 0, 0,
+                   76, 79, 84, 83,  81, 77, 74, 71,  72, 76, 79, 76,  72, 0, 0, 0];
+  const baixos  = [48, 45, 41, 43, 48, 41, 43, 48];
+  const PASSO = 0.34;
+  let musicaTocando = false, idxMusica = 0, proxNota = 0;
+
+  function agendarCaixinha() {
+    while (proxNota < actx.currentTime + 0.6) {
+      const i = idxMusica % melodia.length;
+      if (melodia[i]) {
+        tom(midi(melodia[i]), proxNota, 1.3, { vol: 0.13, destino: musicGain });
+        tom(midi(melodia[i] + 12), proxNota, 0.35, { vol: 0.03, destino: musicGain });
+      }
+      if (i % 4 === 0) tom(midi(baixos[i / 4]), proxNota, PASSO * 4, { tipo: 'triangle', vol: 0.07, destino: musicGain });
+      proxNota += PASSO;
+      idxMusica++;
+    }
+  }
+
+  function iniciarMusica() {
+    if (musicaTocando) return;
+    musicaTocando = true;
+    const a = audio();
+    const el = document.getElementById('musica');
+    el.muted = mudo;
+    el.volume = 0.6;
+    el.play().catch(() => {
+      // sem musica.mp3 (ou não carregou): toca a caixinha de música
+      proxNota = a.currentTime + 0.8;
+      musicGain.gain.setTargetAtTime(1, a.currentTime, 1.2);
+      agendarCaixinha();
+      setInterval(agendarCaixinha, 150);
+    });
+  }
+
+  document.getElementById('som').addEventListener('click', e => {
+    e.stopPropagation();
+    mudo = !mudo;
+    e.currentTarget.textContent = mudo ? '🔇' : '🔊';
+    if (master) master.gain.setTargetAtTime(mudo ? 0 : 1, actx.currentTime, 0.05);
+    document.getElementById('musica').muted = mudo;
+  });
+
+  // ---------- explosão de corações e confete ----------
+  const canvas = document.getElementById('fx');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let running = false;
+
+  function resize() {
+    canvas.width = innerWidth * devicePixelRatio;
+    canvas.height = innerHeight * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  const colors = ['#ff4f8b', '#ff7aa8', '#ffb3cf', '#ffd166', '#c9a7ff', '#ffffff', '#ff8fab'];
+  const emojis = ['💖', '💕', '💗', '🎉', '✨', '🥳', '💘', '🌹'];
+
+  function burst(x, y, amount) {
+    for (let i = 0; i < amount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 4 + Math.random() * 11;
+      const isEmoji = Math.random() < 0.28;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4,
+        size: isEmoji ? 18 + Math.random() * 18 : 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        emoji: isEmoji ? emojis[Math.floor(Math.random() * emojis.length)] : null,
+        shape: Math.random() < 0.5 ? 'heart' : 'rect',
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.3,
+        life: 1,
+        decay: 0.006 + Math.random() * 0.008
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(loop); }
+  }
+
+  function drawHeart(s) {
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.3);
+    ctx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.1, 0, -s * 0.5);
+    ctx.bezierCurveTo(s * 0.5, -s * 1.1, s, -s * 0.4, 0, s * 0.3);
+    ctx.fill();
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    particles.forEach(p => {
+      p.vy += 0.22;          // gravidade
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life -= p.decay;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      if (p.emoji) {
+        ctx.font = p.size + 'px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.emoji, 0, 0);
+      } else {
+        ctx.fillStyle = p.color;
+        if (p.shape === 'heart') drawHeart(p.size);
+        else ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      }
+      ctx.restore();
+    });
+    particles = particles.filter(p => p.life > 0 && p.y < innerHeight + 60);
+    if (particles.length) requestAnimationFrame(loop);
+    else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+
+  function bigCelebration(x, y) {
+    burst(x, y, 160);
+    setTimeout(() => burst(innerWidth * 0.2, innerHeight * 0.35, 70), 250);
+    setTimeout(() => burst(innerWidth * 0.8, innerHeight * 0.35, 70), 450);
+    setTimeout(() => burst(innerWidth * 0.5, innerHeight * 0.2, 90), 700);
+  }
+
+  // ---------- botões ----------
+  // cada tentativa de pegar o presente mostra um carinho + uma provocação
+  const tentativas = [
+    ['Você é tão fofo…', 'vai, você consegue! 💪'],
+    ['Você se veste tão bem que o presente ficou com vergonha…', 'olha ele fugindo! 🏃‍♂️💨'],
+    ['Seu cabelo é tão lindo, enroladinho que nem o meu…', 'isso tá virando roteiro de filme brasileiro 🎬😂'],
+    ['Você tem o abraço mais quentinho…', 'não desiste! 🤗'],
+    ['Fico sorrindo sozinho quando penso em você…', 'quase, quase! 🙈'],
+    ['Que bom que você deu match comigo…', 'pega logo! 💘'],
+    ['Queria te beijar todas as manhãs…', 'agora vai! 😘']
+  ];
+  let passo = 0;
+
+  const gift = document.getElementById('gift');
+  const msg  = document.getElementById('msg');
+
+  function mostrarMensagem(html) {
+    msg.innerHTML = html;
+    msg.classList.remove('pop');
+    void msg.offsetWidth;          // reinicia a animação
+    msg.classList.add('pop');
+  }
+
+  function fugir() {
+    const r = gift.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 14);   // deixa um rastro de coraçõezinhos
+
+    if (!gift.classList.contains('solto')) {
+      const intro = document.getElementById('intro');
+      intro.style.minHeight = intro.offsetHeight + 'px';   // segura o espaço pra mensagem não pular
+      gift.style.left = r.left + 'px';
+      gift.style.top  = r.top + 'px';
+      gift.classList.add('solto');
+      void gift.offsetWidth;
+    }
+
+    // escolhe um lugar novo, longe do atual e abaixo da mensagem
+    const w = r.width, h = r.height;
+    const topoMin = msg.getBoundingClientRect().bottom + 10;
+    let x, y, tentativa = 0;
+    do {
+      x = 10 + Math.random() * (innerWidth - w - 20);
+      y = topoMin + Math.random() * Math.max(innerHeight - topoMin - h - 10, 1);
+      tentativa++;
+    } while (Math.hypot(x - r.left, y - r.top) < Math.min(innerWidth, innerHeight) * 0.35 && tentativa < 30);
+
+    gift.style.left = x + 'px';
+    gift.style.top  = y + 'px';
+  }
+
+  // se girar o celular, traz o presente de volta pra dentro da tela
+  addEventListener('resize', () => {
+    if (!gift.classList.contains('solto')) return;
+    const r = gift.getBoundingClientRect();
+    gift.style.left = Math.min(Math.max(parseFloat(gift.style.left), 10), innerWidth - r.width - 10) + 'px';
+    gift.style.top  = Math.min(Math.max(parseFloat(gift.style.top), 10), innerHeight - r.height - 10) + 'px';
+  });
+
+  gift.addEventListener('click', e => {
+    e.stopPropagation();
+    if (passo < tentativas.length) {
+      somFuga(passo);
+      const [carinho, dica] = tentativas[passo++];
+      mostrarMensagem(carinho + '<span class="dica">' + dica + '</span>');
+      fugir();
+      if (navigator.vibrate) navigator.vibrate(30);
+      return;
+    }
+
+    // pegou! 🎉
+    const r = gift.getBoundingClientRect();
+    bigCelebration(r.left + r.width / 2, r.top + r.height / 2);
+    somPegou();
+    iniciarMusica();
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    gift.style.display = 'none';
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('reveal').classList.add('show');
+  });
+
+  document.getElementById('again').addEventListener('click', () => {
+    bigCelebration(innerWidth / 2, innerHeight / 2);
+    somPegou();
+  });
+
+  // toque em qualquer lugar depois de revelado solta mais corações
+  document.addEventListener('click', e => {
+    if (document.getElementById('reveal').classList.contains('show') && e.target.tagName !== 'BUTTON') {
+      burst(e.clientX, e.clientY, 25);
+      somToque();
+    }
+  });
+</script>
+</body>
+</html>
